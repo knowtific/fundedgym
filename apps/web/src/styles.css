@@ -50,15 +50,32 @@ button:disabled {
   cursor: default;
 }
 
-select,
-input[type='date'],
-input:not([type]),
-input[type='text'] {
+/* Every field the user types into: dark, with readable text. (Number, time and password fields
+   used to fall back to the browser's white box with pale text.) :where() keeps these at zero
+   specificity, so a component's own field style (e.g. .mult) always wins. */
+:where(select, textarea, input[type='date'], input[type='time'], input[type='datetime-local'], input[type='number'], input[type='password'], input:not([type]), input[type='text']) {
   background: var(--raised);
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 5px 8px;
+  color: var(--text);
   color-scheme: dark;
+}
+
+:where(select, textarea, input[type='date'], input[type='time'], input[type='datetime-local'], input[type='number'], input[type='password'], input:not([type]), input[type='text']):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #868993;
+  opacity: 1;
+}
+
+:where(select, textarea, input):disabled {
+  color: #6a6d78;
+  cursor: not-allowed;
 }
 
 .app {
