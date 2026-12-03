@@ -1,6 +1,6 @@
 # Documentation plan
 
-The doc center ([docs/README.md](README.md)) is plain Markdown in this repository: it renders
+The doc center ([docs/README.md](./)) is plain Markdown in this repository: it renders
 on GitHub with its pictures, needs no build tool, and every page ships with the code it
 describes. A docs website (e.g. GitHub Pages) can be generated from the same files later.
 

@@ -55,6 +55,9 @@ export default defineConfig({
             t.attrSet('width', String(size[0]));
             t.attrSet('height', String(size[1]));
           }
+          // Opens full size in a modal when clicked (theme/lightbox.ts); focusable, so Enter works too.
+          t.attrSet('data-zoom', '');
+          t.attrSet('tabindex', '0');
         }
         t.attrSet('loading', 'lazy');
         t.attrSet('decoding', 'async');
