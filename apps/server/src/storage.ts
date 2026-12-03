@@ -22,9 +22,16 @@ import { config } from './config.js';
 
 const MONTH_FILE = /^(\d{4}-\d{2})\.json\.gz$/;
 
+/** A symbol is one directory name under bars/. Same shape validateSpec enforces on import. */
+const SYMBOL = /^[A-Za-z0-9._-]{1,20}$/;
+
 export function barsDir(symbol?: string): string {
   const base = path.join(config.dataDir, 'bars');
-  return symbol ? path.join(base, symbol.toUpperCase()) : base;
+  if (symbol === undefined) return base;
+  // Validate before it becomes a path: a symbol like "../../etc" must never escape bars/.
+  // "." is allowed in a symbol (e.g. NQ.v.0), so reject the "." and ".." segments explicitly.
+  if (!SYMBOL.test(symbol) || symbol === '.' || symbol === '..') throw new Error(`Bad symbol "${symbol}"`);
+  return path.join(base, symbol.toUpperCase());
 }
 
 export function monthPath(symbol: string, month: string): string {
