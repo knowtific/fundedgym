@@ -1,0 +1,72 @@
+/* "optional": a font that is not there at first paint is skipped for that page, so text never jumps. */
+@font-face { font-family: 'Geist'; font-weight: 100 900; font-display: optional; src: url('/fonts/geist.woff2') format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; font-display: optional; src: url('/fonts/geist-mono.woff2') format('woff2'); }
+@font-face { font-family: 'Archivo'; font-weight: 700 800; font-stretch: 100% 125%; font-display: optional; src: url('/fonts/archivo-display.woff2') format('woff2'); }
+
+/* Shiki's grey comments are too faint on the dark code background (3.9:1): lift them to 6:1. */
+.dark .vp-code span[style*='--shiki-dark:#6A737D'] {
+  color: #9aa3b8 !important;
+}
+
+/* FundedGym brand for the docs. Dark: ink and volt lime, as on the product page.
+   Light: the same lime is unreadable as text on white, so links and accents use a deep olive. */
+:root {
+  --vp-font-family-base: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --vp-font-family-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --fg-display: 'Archivo', 'Geist', sans-serif;
+
+  --vp-c-brand-1: #3f6600;
+  --vp-c-brand-2: #4c7a00;
+  --vp-c-brand-3: #5a8f00;
+  --vp-c-brand-soft: rgba(90, 143, 0, 0.14);
+  --vp-button-brand-bg: #0b0e18;
+  --vp-button-brand-text: #d4ff3a;
+  --vp-button-brand-hover-bg: #161c30;
+  --vp-button-brand-hover-text: #e2ff70;
+  --vp-button-brand-active-bg: #10152a;
+  --vp-home-hero-name-color: #0b0e18;
+}
+
+.dark {
+  --vp-c-bg: #0b0e18;
+  --vp-c-bg-alt: #10152a;
+  --vp-c-bg-elv: #161c30;
+  --vp-c-bg-soft: #161c30;
+  --vp-c-divider: #242c47;
+  --vp-c-gutter: #070a12;
+  --vp-c-border: #323c5e;
+  --vp-c-text-1: #f3f5fb;
+  --vp-c-text-2: #b4bccd;
+  --vp-c-text-3: #8a93aa;
+
+  --vp-c-brand-1: #d4ff3a;
+  --vp-c-brand-2: #c4f02a;
+  --vp-c-brand-3: #d4ff3a;
+  --vp-c-brand-soft: rgba(212, 255, 58, 0.14);
+  --vp-button-brand-bg: #d4ff3a;
+  --vp-button-brand-text: #0b0e18;
+  --vp-button-brand-hover-bg: #e2ff70;
+  --vp-button-brand-hover-text: #0b0e18;
+  --vp-button-brand-active-bg: #c4f02a;
+  --vp-home-hero-name-color: #f3f5fb;
+  --vp-code-block-bg: #080a12;
+}
+
+.vp-doc h1,
+.vp-doc h2,
+.VPNavBarTitle .title {
+  font-family: var(--fg-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.VPNavBarTitle .title {
+  font-stretch: 125%;
+}
+.vp-doc a {
+  text-underline-offset: 3px;
+}
+::selection {
+  background: #d4ff3a;
+  color: #0b0e18;
+}

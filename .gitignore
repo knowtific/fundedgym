@@ -1,0 +1,16 @@
+node_modules/
+dist/
+# Market data is licensed to whoever bought it. Never commit it.
+data/
+import/
+.env
+*.log
+# Private reference material (owner's research, copied firm rules). Never publish.
+private/
+docs/.vitepress/dist/
+_site/
+docs/.vitepress/cache/
+docs/public/fonts/
+apps/web/dist-demo/
+__pycache__/
+*.pyc

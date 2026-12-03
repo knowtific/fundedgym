@@ -1,0 +1,29 @@
+# FundedGym with Docker Compose.
+#
+#   cp .env.example .env        # then set APP_PASSWORD
+#   docker compose pull         # get the published image (or: docker compose build)
+#   docker compose up -d        # open http://localhost:8787
+#
+# Upgrade: docker compose pull && docker compose up -d   (your data in ./data is kept)
+# Docs: docs/README.md
+services:
+  fundedgym:
+    image: ${FUNDEDGYM_IMAGE:-ghcr.io/knowtific/fundedgym}:${FUNDEDGYM_TAG:-latest}
+    build: .
+    container_name: ${FUNDEDGYM_CONTAINER:-fundedgym}
+    restart: unless-stopped
+    ports:
+      # Published on all interfaces so other machines on your LAN can open it; APP_PASSWORD is
+      # required for that (set it in .env). To keep it on this machine only, set
+      # FUNDEDGYM_BIND=127.0.0.1 and FUNDEDGYM_LOCAL_ONLY=1 (the installer's "local" answer).
+      - "${FUNDEDGYM_BIND:-0.0.0.0}:${FUNDEDGYM_PORT:-8787}:8787"
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      FUNDEDGYM_LOCAL_ONLY: ${FUNDEDGYM_LOCAL_ONLY:-0}
+      # Optional: your Databento key, so it is never typed into the app (see docs/configuration.md).
+      DATABENTO_API_KEY: ${DATABENTO_API_KEY:-}
+    volumes:
+      # Everything FundedGym keeps: bars, sessions, journal screenshots, settings. Back this up.
+      - ./data:/data
+      # CSV files to import (read-only): docker compose run --rm fundedgym node apps/server/dist/cli/import.js --symbol NQ /import
+      - ./import:/import:ro

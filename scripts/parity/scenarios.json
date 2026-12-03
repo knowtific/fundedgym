@@ -1,0 +1,351 @@
+{
+  "about": "Rule sets run through BOTH engines by the parity test (apps/web/test/propParity.test.ts). Each is mapped to a prop_firms.py PropFirmConfig by run_prop_firms.py and to a FundedGym PropPreset by the test. Only rules both engines model the same way are used; known differences are listed in docs/prop-parity.md.",
+  "streams": {
+    "count": 8,
+    "days": 160,
+    "start": "2025-01-02",
+    "seed": 20261202
+  },
+  "scenarios": [
+    {
+      "id": "intraday-trail",
+      "about": "Apex-style: trailing on the highest balance, locks at +$100, no daily loss limit, payout ladder, safety net, 6 payouts",
+      "evalFee": 49,
+      "activationFee": 0,
+      "target": 3000,
+      "minDays": 1,
+      "evalExpiryDays": null,
+      "drawdown": "intraday",
+      "maxDrawdown": 2000,
+      "trailStopsAt": 100,
+      "eval": {
+        "dll": null,
+        "dllMode": "none",
+        "consistency": null
+      },
+      "funded": {
+        "dll": null,
+        "dllMode": "none",
+        "consistency": 0.5
+      },
+      "payout": {
+        "qualifyingDays": 5,
+        "minDayProfit": 200,
+        "minAmount": 500,
+        "caps": [
+          1500,
+          2000,
+          2500,
+          2500,
+          3000,
+          3000
+        ],
+        "split": 1,
+        "safetyNet": 2100,
+        "maxPayouts": 6
+      }
+    },
+    {
+      "id": "intraday-dll-cut",
+      "about": "Apex PA-style: the funded daily loss limit closes the trade at the limit and pauses the day",
+      "evalFee": 25,
+      "activationFee": 79,
+      "target": 3000,
+      "minDays": 1,
+      "evalExpiryDays": null,
+      "drawdown": "intraday",
+      "maxDrawdown": 2000,
+      "trailStopsAt": 100,
+      "eval": {
+        "dll": null,
+        "dllMode": "none",
+        "consistency": null
+      },
+      "funded": {
+        "dll": 1000,
+        "dllMode": "lockout-cut",
+        "consistency": 0.5
+      },
+      "payout": {
+        "qualifyingDays": 5,
+        "minDayProfit": 200,
+        "minAmount": 500,
+        "caps": [
+          1500,
+          2000,
+          2500,
+          2500,
+          3000,
+          3000
+        ],
+        "split": 1,
+        "safetyNet": 2100,
+        "maxPayouts": 6
+      }
+    },
+    {
+      "id": "eod-trail-dll-lockout",
+      "about": "End-of-day trailing, locks at the start, $1,000 daily loss limit that pauses the day (the losing trade runs), eval consistency, 2 minimum days",
+      "evalFee": 99,
+      "activationFee": 149,
+      "target": 3000,
+      "minDays": 2,
+      "evalExpiryDays": null,
+      "drawdown": "eod",
+      "maxDrawdown": 2000,
+      "trailStopsAt": 0,
+      "eval": {
+        "dll": 1000,
+        "dllMode": "lockout",
+        "consistency": 0.5
+      },
+      "funded": {
+        "dll": 1000,
+        "dllMode": "lockout",
+        "consistency": 0.5
+      },
+      "payout": {
+        "qualifyingDays": 5,
+        "minDayProfit": 200,
+        "minAmount": 500,
+        "caps": [
+          3000
+        ],
+        "split": 0.9,
+        "safetyNet": 2000,
+        "maxPayouts": null
+      }
+    },
+    {
+      "id": "static-dll-fail",
+      "about": "Static drawdown and a HARD daily loss limit that fails the account",
+      "evalFee": 150,
+      "activationFee": 0,
+      "target": 2500,
+      "minDays": 3,
+      "evalExpiryDays": null,
+      "drawdown": "static",
+      "maxDrawdown": 2500,
+      "trailStopsAt": null,
+      "eval": {
+        "dll": 1200,
+        "dllMode": "fail",
+        "consistency": null
+      },
+      "funded": {
+        "dll": 1200,
+        "dllMode": "fail",
+        "consistency": null
+      },
+      "payout": {
+        "qualifyingDays": 3,
+        "minDayProfit": 100,
+        "minAmount": 250,
+        "caps": [
+          2000
+        ],
+        "split": 0.8,
+        "safetyNet": 500,
+        "maxPayouts": 4
+      }
+    },
+    {
+      "id": "eval-expiry",
+      "about": "As intraday-trail, but evaluations expire 30 calendar days after purchase",
+      "evalFee": 49,
+      "activationFee": 0,
+      "target": 3000,
+      "minDays": 1,
+      "evalExpiryDays": 30,
+      "drawdown": "intraday",
+      "maxDrawdown": 2000,
+      "trailStopsAt": 100,
+      "eval": {
+        "dll": null,
+        "dllMode": "none",
+        "consistency": null
+      },
+      "funded": {
+        "dll": null,
+        "dllMode": "none",
+        "consistency": 0.5
+      },
+      "payout": {
+        "qualifyingDays": 5,
+        "minDayProfit": 200,
+        "minAmount": 500,
+        "caps": [
+          1500,
+          2000,
+          2500,
+          2500,
+          3000,
+          3000
+        ],
+        "split": 1,
+        "safetyNet": 2100,
+        "maxPayouts": 6
+      }
+    },
+    {
+      "id": "topstep-xfa",
+      "about": "Topstep 50K as read from topstep.com on 2026-12-02: end-of-day trailing MLL locked at the start, $1,000 daily loss limit that flattens and pauses, 55% consistency, payouts of up to 50% of profit (cap $5,000) after 5 days of $150+, and a payout moves the MLL to the starting balance",
+      "evalFee": 49,
+      "activationFee": 149,
+      "target": 3000,
+      "minDays": 2,
+      "evalExpiryDays": null,
+      "drawdown": "eod",
+      "maxDrawdown": 2000,
+      "trailStopsAt": 0,
+      "eval": {
+        "dll": 1000,
+        "dllMode": "lockout-cut",
+        "consistency": 0.55
+      },
+      "funded": {
+        "dll": 1000,
+        "dllMode": "lockout-cut",
+        "consistency": null
+      },
+      "payout": {
+        "qualifyingDays": 5,
+        "minDayProfit": 150,
+        "minAmount": 500,
+        "caps": [
+          5000
+        ],
+        "split": 0.9,
+        "safetyNet": 0,
+        "maxPayouts": null,
+        "maxPctOfProfit": 0.5,
+        "payoutLocksFloor": true
+      }
+    },
+    {
+      "id": "lucid-flex",
+      "about": "LucidFlex 50K: 40% evaluation consistency (at or below), end-of-day trail locking at +$100, payouts after 5 days of $150+ of 50% of profit up to $2,000, a payout locks the floor, 5 payouts then closed",
+      "evalFee": 130,
+      "activationFee": 0,
+      "target": 3000,
+      "minDays": 0,
+      "evalExpiryDays": null,
+      "consistencyInclusive": true,
+      "drawdown": "eod",
+      "maxDrawdown": 2000,
+      "trailStopsAt": 100,
+      "eval": {
+        "dll": null,
+        "dllMode": "none",
+        "consistency": 0.4
+      },
+      "funded": {
+        "dll": null,
+        "dllMode": "none",
+        "consistency": null
+      },
+      "payout": {
+        "qualifyingDays": 5,
+        "minDayProfit": 150,
+        "minAmount": 500,
+        "caps": [
+          2000
+        ],
+        "split": 0.9,
+        "safetyNet": 0,
+        "maxPayouts": 5,
+        "maxPctOfProfit": 0.5,
+        "payoutLocksFloor": true,
+        "minCycleProfit": [
+          0.01
+        ]
+      }
+    },
+    {
+      "id": "lucid-pro",
+      "about": "LucidPro 50K: $1,200 daily loss limit that grows to 60% of the best end-of-day profit (LucidScale), 40% payout consistency, $500 profit goal per cycle, $2,100 buffer, caps $2,000 then $2,500",
+      "evalFee": 129.5,
+      "activationFee": 0,
+      "target": 3000,
+      "minDays": 0,
+      "evalExpiryDays": null,
+      "consistencyInclusive": true,
+      "drawdown": "eod",
+      "maxDrawdown": 2000,
+      "trailStopsAt": 100,
+      "eval": {
+        "dll": 1200,
+        "dllMode": "lockout-cut",
+        "consistency": null
+      },
+      "funded": {
+        "dll": 1200,
+        "dllMode": "lockout-cut",
+        "consistency": 0.4,
+        "dllScalePct": 0.6,
+        "dllScaleAfter": 2100
+      },
+      "payout": {
+        "qualifyingDays": 0,
+        "minDayProfit": 0,
+        "minAmount": 500,
+        "caps": [
+          2000,
+          2500
+        ],
+        "split": 0.9,
+        "safetyNet": 2100,
+        "maxPayouts": 5,
+        "minCycleProfit": [
+          500
+        ]
+      }
+    },
+    {
+      "id": "lucid-direct",
+      "about": "LucidDirect 50K: no evaluation (funded from day one), 20% consistency, profit goals $3,000 then $2,500, LucidScale daily loss limit, 5 payouts",
+      "evalFee": 520,
+      "activationFee": 0,
+      "target": 0,
+      "minDays": 0,
+      "evalExpiryDays": null,
+      "consistencyInclusive": true,
+      "noEval": true,
+      "drawdown": "eod",
+      "maxDrawdown": 2000,
+      "trailStopsAt": 100,
+      "eval": {
+        "dll": 1200,
+        "dllMode": "lockout-cut",
+        "consistency": 0.2,
+        "dllScalePct": 0.6,
+        "dllScaleAfter": 2100
+      },
+      "funded": {
+        "dll": 1200,
+        "dllMode": "lockout-cut",
+        "consistency": 0.2,
+        "dllScalePct": 0.6,
+        "dllScaleAfter": 2100
+      },
+      "payout": {
+        "qualifyingDays": 0,
+        "minDayProfit": 0,
+        "minAmount": 500,
+        "caps": [
+          2000,
+          2000,
+          2000,
+          2500
+        ],
+        "split": 0.9,
+        "safetyNet": 0,
+        "maxPayouts": 5,
+        "minCycleProfit": [
+          3000,
+          2500
+        ]
+      }
+    }
+  ]
+}

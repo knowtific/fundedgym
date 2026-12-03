@@ -1,0 +1,67 @@
+# Builds the FundedGym image for amd64 + arm64 on every version tag (v0.2.0 …) and publishes it to:
+#   ghcr.io/knowtific/fundedgym          the default (installer, compose file, docs); uses GITHUB_TOKEN
+#   docker.io/<DOCKERHUB_IMAGE>          a mirror on Docker Hub for visibility, when the secrets exist
+#
+# One-time setup in the repository (Settings > Secrets and variables > Actions):
+#   secret   DOCKERHUB_USERNAME, DOCKERHUB_TOKEN   (a Docker Hub access token with write access)
+#   variable DOCKERHUB_IMAGE                      (optional; default ahadyekta/fundedgym)
+# After the first push, make the GitHub package public: the package's settings > Change visibility.
+name: Docker image
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_IMAGE || 'ahadyekta/fundedgym' }}
+      HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Docker Hub
+        if: env.HAS_DOCKERHUB == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Image names and tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ghcr.io/knowtific/fundedgym
+            ${{ env.HAS_DOCKERHUB == 'true' && format('docker.io/{0}', env.DOCKERHUB_IMAGE) || '' }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+            REVISION=${{ github.sha }}

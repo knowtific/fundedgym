@@ -1,0 +1,53 @@
+{
+  "name": "fundedgym",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source bar-replay backtester with prop-firm accounts and a trade copier.",
+  "license": "Apache-2.0",
+  "author": "Knowtific (https://knowtific.com.au)",
+  "homepage": "https://knowtific.github.io/fundedgym/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/knowtific/fundedgym.git"
+  },
+  "bugs": {
+    "url": "https://github.com/knowtific/fundedgym/issues"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/engine",
+    "apps/server",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build -w @fundedgym/engine && npm run build -w @fundedgym/web && npm run build -w @fundedgym/server",
+    "start": "npm run build && npm run serve",
+    "serve": "node apps/server/dist/index.js",
+    "dev": "node scripts/dev.mjs",
+    "import": "node apps/server/dist/cli/import.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/engine --noEmit && tsc -p apps/server --noEmit && tsc -p apps/web --noEmit",
+    "docs:dev": "node scripts/site/docs-fonts.mjs && vitepress dev docs --port 5174",
+    "docs:build": "node scripts/site/docs-fonts.mjs && vitepress build docs",
+    "docs:preview": "vitepress preview docs --port 5174",
+    "site:build": "node scripts/site/build.mjs",
+    "site:preview": "node scripts/site/serve.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@phosphor-icons/core": "^2.1.1",
+    "@phosphor-icons/web": "^2.1.2",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.2",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vitepress": "1.6.3",
+    "vitest": "^5.1.2"
+  }
+}

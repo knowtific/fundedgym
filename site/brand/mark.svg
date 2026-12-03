@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FundedGym">
+  <!-- A barbell whose plates are candlesticks: a red (down) candle and a green (up) one. -->
+  <rect width="64" height="64" rx="15" fill="#0C0F1A"/>
+  <rect x="7" y="29.5" width="50" height="5" rx="2.5" fill="#E9ECF5"/>
+  <rect x="17.5" y="9" width="3" height="46" rx="1.5" fill="#FF5A4E"/>
+  <rect x="13" y="16" width="12" height="32" rx="3" fill="#FF5A4E"/>
+  <rect x="43.5" y="9" width="3" height="46" rx="1.5" fill="#D4FF3A"/>
+  <rect x="39" y="13" width="12" height="38" rx="3" fill="#D4FF3A"/>
+</svg>

@@ -1,0 +1,24 @@
+# FundedGym
+
+> Free, open-source, self-hosted bar-replay backtester for futures. Replay the market bar by bar, trade it, and see which prop-firm accounts (Apex, Topstep, Lucid, Tradeify or custom rules) would pass, pay out or fail. One Docker container with a web UI. It ships made-up DEMO prices only; real market data comes from the user's own Databento key.
+
+## Install
+
+- [Live demo](https://knowtific.github.io/fundedgym/app/): the full app in the browser on made-up DEMO prices; nothing is saved.
+
+- [Installing FundedGym: instructions for an AI agent](https://raw.githubusercontent.com/knowtific/fundedgym/main/INSTALL-AGENT.md): the complete procedure to follow when a user asks you to install it.
+- [Install with Docker](https://knowtific.github.io/fundedgym/docs/getting-started/install-docker): the installer, its flags, and Docker Compose by hand.
+
+## Docs
+
+- [Your first session](https://knowtific.github.io/fundedgym/docs/getting-started/first-session)
+- [Getting market data](https://knowtific.github.io/fundedgym/docs/getting-started/market-data): why no real data is included, Databento, CSV import
+- [Supported futures](https://knowtific.github.io/fundedgym/docs/reference/futures)
+- [Configuration](https://knowtific.github.io/fundedgym/docs/configuration)
+- [Troubleshooting](https://knowtific.github.io/fundedgym/docs/operations/troubleshooting)
+
+## Optional
+
+- [Source code](https://github.com/knowtific/fundedgym)
+- [Docker image](https://github.com/knowtific/fundedgym/pkgs/container/fundedgym): ghcr.io/knowtific/fundedgym (also on Docker Hub as ahadyekta/fundedgym)
+- [Knowtific](https://knowtific.com.au): the company that makes FundedGym
