@@ -177,7 +177,16 @@ if [ -z "$DB_KEY" ] && [ "$YES" = 0 ]; then
   say "sharing real ones. With your own Databento key you buy bars once (no subscription) and keep them."
   ask_secret DB_KEY "Databento API key (db-..., optional, Enter to skip; you can add it in the app later)"
 fi
-case "$DB_KEY" in ''|db-*) ;; *) die "a Databento key starts with db-" ;; esac
+# Same shape the server accepts. Anything else (a quote, a newline) would corrupt .env.
+if [ -n "$DB_KEY" ]; then
+  # Pure shell, so a newline cannot slip through the way it would past a line-based grep.
+  key_rest="${DB_KEY#db-}"
+  case "$DB_KEY" in db-*) ;; *) key_rest="!" ;; esac
+  case "$key_rest" in *[!A-Za-z0-9]*) key_rest="!" ;; esac
+  if [ "${#key_rest}" -lt 20 ] || [ "${#key_rest}" -gt 64 ]; then
+    die "that does not look like a Databento key (db- followed by 20-64 letters and digits)"
+  fi
+fi
 
 [ -n "$VERSION" ] || VERSION="$(env_get FUNDEDGYM_TAG)"
 VERSION="${VERSION:-latest}"

@@ -8,7 +8,7 @@ automatically. Never commit `.env`.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_PASSWORD` | none | Password for the whole app (HTTP basic auth; any user name). **Required** when the server listens on the network |
+| `APP_PASSWORD` | none | Password for the whole app (HTTP basic auth; any user name). **Required** when the server listens on the network, and then at least 8 characters and not the example `change-me` |
 | `APP_PASSWORD_FILE` | | Read the password from this file instead (Docker / Kubernetes secrets) |
 | `DATABENTO_API_KEY` | none | Your Databento key. Optional: you can paste it in the Data window instead. When set here, the app cannot change or forget it |
 | `DATABENTO_API_KEY_FILE` | | Read the key from this file |
@@ -61,7 +61,29 @@ secrets:
 
 The password protects everything, including your market data: sharing an unprotected instance
 means redistributing your data vendor's data. The server refuses to listen on the network
-without one.
+without one, or with the example `change-me`, or with one shorter than 8 characters.
+
+## Security
+
+What the server does for you, with no setting to turn on:
+
+- **Password guessing is slowed down.** After 10 wrong passwords within 10 minutes from one
+  address, that address gets "Too many wrong passwords" (HTTP 429) for 5 minutes. A browser that
+  has already logged in keeps working during that time, so someone guessing cannot lock you out
+  of a tab you have open.
+- **Other websites cannot use your login.** A page on another site cannot make your browser change
+  anything in FundedGym (start a Databento download, delete a session). Such requests get HTTP 403
+  or 415.
+- **Without a password it only answers to `localhost`.** A local-only install (`FUNDEDGYM_LOCAL_ONLY=1`,
+  or running from source on `127.0.0.1`) refuses requests addressed to any other name (HTTP 421),
+  which stops a web page from reaching it through DNS rebinding. Open it as
+  http://localhost:8787, not through another host name.
+- **Uploads have size limits** (signals 20 MB, screenshots 8 MB, everything else 2 MB), enforced
+  while the upload arrives.
+- **Strict browser headers:** the page cannot be framed by another site, and loads only its own
+  scripts.
+
+To report a security problem, see [SECURITY.md](https://github.com/knowtific/fundedgym/blob/main/SECURITY.md).
 
 ## Volumes
 

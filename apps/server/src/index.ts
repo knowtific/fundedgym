@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Hono } from 'hono';
-import { basicAuth } from 'hono/basic-auth';
+import { Hono, type Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { DEMO_RANGE, DEMO_SPEC, generateSynthetic, monthKey, RawBar } from '@fundedgym/engine';
 import { config, isLoopback } from './config.js';
+import { csrfGuard, hostGuard, passwordAuth, securityHeaders, weakPassword } from './security.js';
 import { listSymbols, monthPath, writeMonth, writeSpec } from './storage.js';
 import { createSession, deleteSession, getSession, listSessions, updateSession } from './sessions.js';
 import { listAccountTypes, saveAccountTypes } from './accountTypes.js';
@@ -48,15 +49,32 @@ function ensureDemoData() {
 
 const app = new Hono();
 
-// Registered before the password check so Docker's health check works. It reveals nothing.
+// Every response, including errors and the web app itself.
+app.use('*', securityHeaders);
+
+// Registered before the other checks so Docker's health check works. It reveals nothing.
 app.get('/api/health', (c) => c.json({ ok: true }));
 
-if (config.password) {
-  app.use(
-    '*',
-    basicAuth({ verifyUser: (_user, pass) => pass === config.password, realm: 'FundedGym' }),
-  );
-}
+// Without a password, only localhost may talk to the server (stops DNS rebinding).
+app.use('*', hostGuard(!config.password));
+// A browser page on another site may not change anything here (CSRF).
+app.use('*', csrfGuard);
+if (config.password) app.use('*', passwordAuth(config.password));
+
+// Upload size limits, enforced while the body streams in, so a huge or chunked upload is cut off
+// at the limit instead of being read into memory first.
+const MAX_BODY = 2_000_000;
+const tooLarge = (what: string) => (c: Context) => c.json({ error: `${what} is too large` }, 413);
+const limits = {
+  signals: bodyLimit({ maxSize: MAX_SIGNALS_BYTES, onError: tooLarge('Signals file (max 20 MB)') }),
+  shots: bodyLimit({ maxSize: MAX_SHOT_BYTES, onError: tooLarge('Screenshot (max 8 MB)') }),
+  json: bodyLimit({ maxSize: MAX_BODY, onError: tooLarge('Request') }),
+};
+app.use('/api/*', (c, next) => {
+  if (c.req.path.startsWith('/api/signals/')) return limits.signals(c, next);
+  if (c.req.path === '/api/shots') return limits.shots(c, next);
+  return limits.json(c, next);
+});
 
 app.get('/api/symbols', (c) => c.json(listSymbols()));
 
@@ -77,11 +95,8 @@ app.get('/api/bars/:symbol/:month', (c) => {
 });
 
 // ---- saved sessions ----------------------------------------------------------------------
-const MAX_BODY = 2_000_000;
-
 async function readBody(c: { req: { text: () => Promise<string> } }) {
   const text = await c.req.text();
-  if (text.length > MAX_BODY) throw new Error('too large');
   return JSON.parse(text || '{}');
 }
 
@@ -134,7 +149,6 @@ app.put('/api/account-types', async (c) => {
 
 // ---- imported signals (chart markers) -------------------------------------------------------
 const bad = (c: { json: (b: unknown, s: 400) => Response }, e: unknown) => c.json({ error: (e as Error).message }, 400);
-const tooBig = (c: { req: { header: (n: string) => string | undefined } }, max: number) => Number(c.req.header('content-length') ?? 0) > max;
 
 app.get('/api/signals', (c) => c.json(listSignalFiles()));
 
@@ -148,7 +162,6 @@ app.get('/api/signals/:name', (c) => {
 });
 
 app.put('/api/signals/:name', async (c) => {
-  if (tooBig(c, MAX_SIGNALS_BYTES)) return c.json({ error: 'Signals file is larger than 20 MB' }, 413);
   try {
     return c.json(saveSignals(c.req.param('name'), await c.req.text()));
   } catch (e) {
@@ -166,7 +179,6 @@ app.delete('/api/signals/:name', (c) => {
 
 // ---- journal screenshots -------------------------------------------------------------------
 app.post('/api/shots', async (c) => {
-  if (tooBig(c, MAX_SHOT_BYTES)) return c.json({ error: 'Screenshot is larger than 8 MB' }, 413);
   try {
     return c.json({ id: saveShot(Buffer.from(await c.req.arrayBuffer())) }, 201);
   } catch (e) {
@@ -246,6 +258,12 @@ function main() {
       `Refusing to listen on ${config.host} without APP_PASSWORD. Anyone on the network could ` +
         `see your market data, and sharing licensed data is redistribution. Set APP_PASSWORD.`,
     );
+    process.exit(1);
+  }
+  // The password is the only gate when the port is open to the network, so it must be a real one.
+  const weak = config.password && !isLoopback(config.host) && !config.localOnly ? weakPassword(config.password) : null;
+  if (weak) {
+    console.error(`Refusing to start: ${weak}. Set a password of at least 8 characters in .env.`);
     process.exit(1);
   }
   if (!fs.existsSync(path.join(config.webDist, 'index.html'))) {

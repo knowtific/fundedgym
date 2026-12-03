@@ -2,8 +2,8 @@
  * Documentation screenshots: drives a FRESH FundedGym (only the built-in DEMO data, no personal
  * sessions) through every feature and writes docs/images/*.png.
  *
- *   docker run -d --name fundedgym-docs -p 18788:8787 -e APP_PASSWORD=docs -v /tmp/fg-docs:/data ghcr.io/knowtific/fundedgym:latest
- *   FG_URL=http://localhost:18788 APP_PASSWORD=docs node scripts/docs/capture.mjs [out-dir]
+ *   docker run -d --name fundedgym-docs -p 18788:8787 -e APP_PASSWORD=docs-capture -v /tmp/fg-docs:/data ghcr.io/knowtific/fundedgym:latest
+ *   FG_URL=http://localhost:18788 APP_PASSWORD=docs-capture node scripts/docs/capture.mjs [out-dir]
  *
  * Never point it at an instance with real market data or your own sessions: the pictures are
  * published. Needs Chrome (CHROME_CHANNEL=msedge for Edge) and playwright-core.

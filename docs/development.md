@@ -30,6 +30,18 @@ npm run typecheck
 npm run build && npm run serve
 ```
 
+Without `APP_PASSWORD` the server answers only to `localhost`, `127.0.0.1` and `[::1]`, so opening
+the dev server from another machine needs `APP_PASSWORD` set.
+
+## Security checks
+
+The server's protections (password lockout, cross-site request refusal, the localhost-only rule,
+browser headers) are small middlewares in `apps/server/src/security.ts`, each tested in
+`apps/server/test/security.test.ts`. Upload limits are set in `apps/server/src/index.ts`.
+`scripts/docker/test-image.sh` checks them again on a built image. API clients must send
+`Content-Type: application/json` (`text/csv` for signals, `image/png` for screenshots) on every
+POST, PUT and DELETE that has a body.
+
 ## Browser smoke test
 
 Drives the real app in Chrome: sessions, drawing tools, trading, prop accounts, results,
@@ -51,9 +63,9 @@ All pictures in these docs are generated from a **fresh** FundedGym with only th
 (never real market data: it must not be published):
 
 ```bash
-docker run -d --name fundedgym-docs -p 18788:8787 -e APP_PASSWORD=docs -v /tmp/fg-docs:/data ghcr.io/knowtific/fundedgym:latest
-FG_URL=http://localhost:18788 APP_PASSWORD=docs node scripts/docs/capture.mjs docs/images
-FG_URL=http://localhost:18788 APP_PASSWORD=docs node scripts/docs/demo-video.mjs    # needs Chrome and ffmpeg (libx264)
+docker run -d --name fundedgym-docs -p 18788:8787 -e APP_PASSWORD=docs-capture -v /tmp/fg-docs:/data ghcr.io/knowtific/fundedgym:latest
+FG_URL=http://localhost:18788 APP_PASSWORD=docs-capture node scripts/docs/capture.mjs docs/images
+FG_URL=http://localhost:18788 APP_PASSWORD=docs-capture node scripts/docs/demo-video.mjs    # needs Chrome and ffmpeg (libx264)
 node scripts/docs/account-types.mjs > docs/reference/account-types.md                                 # after npm run build
 docker rm -f fundedgym-docs
 ```

@@ -2,7 +2,7 @@
  * The silent demo: records a short walk-through on a FRESH FundedGym (DEMO data only) at 2x pixel
  * density and encodes it for the website and the README.
  *
- *   FG_URL=http://localhost:18788 APP_PASSWORD=docs node scripts/docs/demo-video.mjs
+ *   FG_URL=http://localhost:18788 APP_PASSWORD=docs-capture node scripts/docs/demo-video.mjs
  *
  * Writes:
  *   site/media/demo-{1280,1920,2560}.mp4    H.264 for the product page; it picks the size that

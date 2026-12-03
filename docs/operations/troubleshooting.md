@@ -9,6 +9,9 @@ First look at the logs: `docker compose logs --tail 50 fundedgym` (or the termin
 Set `APP_PASSWORD` in `.env` and `docker compose up -d` again. (Or make it local-only: see
 [Install with Docker](../getting-started/install-docker.md#only-on-this-machine).)
 
+**The log says "Refusing to start: APP_PASSWORD is still the example value" or "shorter than 8
+characters".** Put a real password of 8 or more characters in `.env`, then `docker compose up -d`.
+
 **"port is already allocated" / "address already in use".** Another program uses 8787. Set
 `FUNDEDGYM_PORT=8788` in `.env` and open http://localhost:8788.
 
@@ -30,6 +33,19 @@ then starts by itself, unless you had stopped it with `docker compose stop`: run
 
 **It keeps asking for the password.** Any user name, and the password from `.env`. After
 changing `.env`, restart the container (`docker compose up -d`).
+
+**"Too many wrong passwords. Try again in a few minutes."** 10 wrong passwords in 10 minutes lock
+new logins for 5 minutes. Wait, or restart the container (`docker compose restart`) to clear it.
+Tabs that were already logged in keep working. If it keeps happening, something on your network
+is guessing the password: keep FundedGym off the internet or behind a VPN.
+
+**"This FundedGym only answers on localhost."** A local-only install was opened through another
+name or address (a LAN IP, a custom host name). Open http://localhost:8787 on the same computer,
+or set `APP_PASSWORD` to use it from other machines.
+
+**Requests fail with HTTP 403 or 415 from a script.** State-changing API calls must send
+`Content-Type: application/json` (or `text/csv` for signals, `image/png` for screenshots), never
+`text/plain` or a form type, and must not come from another website.
 
 **The top bar says "Not saved".** The browser cannot reach the server (it restarted, or the
 network dropped). It retries every 2 seconds; your work is kept in the page until then.

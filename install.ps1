@@ -109,7 +109,8 @@ if (-not $DatabentoKey -and -not $Yes) {
   Say 'sharing real ones. With your own Databento key you buy bars once (no subscription) and keep them.'
   $DatabentoKey = AskSecret 'Databento API key (db-..., optional, Enter to skip)'
 }
-if ($DatabentoKey -and $DatabentoKey -notlike 'db-*') { Fail 'a Databento key starts with db-' }
+# Same shape the server accepts. Anything else (a quote, a newline) would corrupt .env.
+if ($DatabentoKey -and $DatabentoKey -cnotmatch '^db-[A-Za-z0-9]{20,64}\z') { Fail 'that does not look like a Databento key (db- followed by 20-64 letters and digits)' }
 if (-not $Version) { $Version = if ($Settings['FUNDEDGYM_TAG']) { $Settings['FUNDEDGYM_TAG'] } else { 'latest' } }
 
 # ---- files ----------------------------------------------------------------------------------
