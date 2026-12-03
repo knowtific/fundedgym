@@ -144,6 +144,28 @@ export const Icons = {
       <path d="M5 14h18M9 10l-4 4 4 4M19 10l4 4-4 4" />
     </Svg>
   ),
+  // Both at once: a measuring corner (price up, time right) and the box it spans.
+  datepricerange: (
+    <Svg>
+      <path d="M7 6v15h15M4.5 8.5L7 6l2.5 2.5M19.5 18.5L22 21l-2.5 2.5" />
+      <path d="M7 9h12v12" strokeDasharray="2 2" />
+    </Svg>
+  ),
+  // A VWAP curve that starts at the bar you anchor it to.
+  avwap: (
+    <Svg>
+      <path d="M6 21c3-1 5-9 9-10s6 2 8 1" />
+      <path d="M6 21v3" />
+      <Dot x={6} y={21} />
+    </Svg>
+  ),
+  // Volume at each price: horizontal bars from a baseline, the longest is the point of control.
+  volprofile: (
+    <Svg>
+      <path d="M6 5v18" />
+      <path d="M6 8h6M6 11h10M6 14h15M6 17h8M6 20h4" strokeWidth="2.2" strokeLinecap="butt" />
+    </Svg>
+  ),
   note: (
     <Svg>
       <path d="M6 7h16v11h-9l-4 4v-4H6z" />
